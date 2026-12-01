@@ -1,38 +1,45 @@
 import { useState } from 'react';
-import { useStore } from './store';
-import { Intro, Dashboard, Bot, Journal, Certs, Acts, KS } from './pages';
-import { PROJECT } from './data';
+import { useStore, ROLES, type Role } from './store';
+import { Intro, Dashboard, Bot, Journals, Certs, Acts, Requests, Prescriptions, Drawings, Registry, Smeta, KS } from './pages';
+import { PROJECT, FOREMEN } from './data';
+import { Tour } from './tour';
 
-export type Page = 'intro' | 'dashboard' | 'bot' | 'journal' | 'certs' | 'acts' | 'ks';
+export type Page = 'intro' | 'dashboard' | 'bot' | 'journals' | 'requests' | 'certs' | 'acts' | 'registry' | 'drawings' | 'prescriptions' | 'smeta' | 'ks';
 
-const NAV: { id: Page; icon: string; label: string }[] = [
-  { id: 'intro', icon: '💡', label: 'Как это работает' },
-  { id: 'bot', icon: '📱', label: 'Бот прораба' },
-  { id: 'journal', icon: '📒', label: 'Журнал работ' },
-  { id: 'certs', icon: '📄', label: 'Сертификаты' },
-  { id: 'acts', icon: '✍️', label: 'Акты скрытых работ' },
-  { id: 'ks', icon: '💰', label: 'КС-2 / КС-3' },
-  { id: 'dashboard', icon: '📊', label: 'Панель руководителя' },
-];
-
-export const TOUR: { page: Page; title: string; text: string }[] = [
-  { page: 'bot', title: 'Прораб отчитывается в Telegram', text: 'Нажмите на пример сообщения внизу телефона и отправьте его. Прорабу не нужно учить программы — он просто пишет боту.' },
-  { page: 'journal', title: 'Запись появилась в журнале сама', text: 'Сообщение прораба уже в журнале работ: дата, вид работ, объём, оси, автор. Инженер ПТО ничего не перепечатывал.' },
-  { page: 'certs', title: 'Сертификаты читает ИИ', text: 'Загрузите сертификат на гидроизоляцию — система сама прочитает материал, партию и ГОСТ и привяжет его к работе.' },
-  { page: 'acts', title: 'Акт скрытых работ — в один клик', text: 'Выберите «Гидроизоляция» и нажмите «Сформировать акт». Все данные подставятся из журнала и сертификатов. Можно сразу распечатать.' },
-  { page: 'ks', title: 'КС-2 и КС-3 посчитались сами', text: 'Объёмы из журнала умножены на цены сметы, добавлен НДС 12%. Готовые акты на оплату для заказчика.' },
-  { page: 'dashboard', title: 'Руководитель видит всё', text: 'Готовность объекта, деньги, проблемы и последние события — на одном экране, с телефона или компьютера.' },
+const NAV: { group: string; items: { id: Page; icon: string; label: string }[] }[] = [
+  { group: '', items: [{ id: 'intro', icon: '💡', label: 'Как это работает' }, { id: 'dashboard', icon: '📊', label: 'Панель директора' }] },
+  { group: 'Стройка', items: [
+    { id: 'bot', icon: '📱', label: 'Бот прораба' },
+    { id: 'journals', icon: '📒', label: 'Журналы работ' },
+    { id: 'requests', icon: '🧾', label: 'Заявки на материалы' },
+    { id: 'prescriptions', icon: '⚠️', label: 'Предписания' },
+  ] },
+  { group: 'Документы', items: [
+    { id: 'certs', icon: '📄', label: 'Сертификаты' },
+    { id: 'acts', icon: '✍️', label: 'Акты скрытых работ' },
+    { id: 'registry', icon: '🗃', label: 'Реестр ИД' },
+    { id: 'drawings', icon: '📐', label: 'Проектная документация' },
+  ] },
+  { group: 'Деньги', items: [
+    { id: 'smeta', icon: '📈', label: 'Смета и объёмы' },
+    { id: 'ks', icon: '💰', label: 'КС-2 / КС-3' },
+  ] },
 ];
 
 export default function App() {
   const [page, setPage] = useState<Page>('intro');
   const [tour, setTour] = useState<number | null>(null);
-  const { toast, reset } = useStore();
+  const store = useStore();
+  const { toast, reset, role, setRole, acts, requests, prescriptions, drawings } = store;
 
   const go = (p: Page) => { setPage(p); window.scrollTo(0, 0); };
-  const tourGo = (i: number | null) => {
-    setTour(i);
-    if (i !== null) go(TOUR[i].page);
+  const startTour = () => { reset(true); setTour(0); };
+
+  const counters: Partial<Record<Page, number>> = {
+    acts: role === 'tech' ? acts.filter((a) => a.status === 'sent').length : acts.filter((a) => a.status === 'rejected').length,
+    requests: requests.filter((r) => r.status === 'new').length,
+    prescriptions: prescriptions.filter((p) => p.status === 'open').length,
+    drawings: drawings.filter((d) => d.ack.length < FOREMEN.length).length,
   };
 
   return (
@@ -46,45 +53,50 @@ export default function App() {
           </div>
         </div>
         <nav>
-          {NAV.map((n) => (
-            <button key={n.id} className={'nav' + (page === n.id ? ' active' : '')} onClick={() => go(n.id)}>
-              <span className="nav-ic">{n.icon}</span> <span className="nav-label">{n.label}</span>
-            </button>
+          {NAV.map((g) => (
+            <div key={g.group} className="nav-group">
+              {g.group && <div className="nav-gt">{g.group}</div>}
+              {g.items.map((n) => (
+                <button key={n.id} className={'nav' + (page === n.id ? ' active' : '')} onClick={() => go(n.id)}>
+                  <span className="nav-ic">{n.icon}</span> <span className="nav-label">{n.label}</span>
+                  {!!counters[n.id] && <span className="nav-count">{counters[n.id]}</span>}
+                </button>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="side-foot">
-          <div className="obj">🏗 {PROJECT.name}</div>
-          <button className="link" onClick={() => { reset(); tourGo(null); go('intro'); }}>↺ Сбросить демо</button>
+          <button className="tour-btn" onClick={startTour}>🎓 Обучение</button>
+          <button className="link" onClick={() => { reset(); setTour(null); go('intro'); }}>↺ Сбросить демо</button>
         </div>
       </aside>
 
       <main className="main">
-        {tour !== null && (
-          <div className="tour no-print">
-            <div className="tour-step">Шаг {tour + 1} из {TOUR.length}</div>
-            <div className="tour-body">
-              <b>{TOUR[tour].title}</b>
-              <span>{TOUR[tour].text}</span>
-            </div>
-            <div className="tour-btns">
-              {tour > 0 && <button className="btn ghost" onClick={() => tourGo(tour - 1)}>← Назад</button>}
-              {tour < TOUR.length - 1
-                ? <button className="btn" onClick={() => tourGo(tour + 1)}>Дальше →</button>
-                : <button className="btn" onClick={() => tourGo(null)}>Готово ✓</button>}
-              <button className="x" title="Закрыть тур" onClick={() => setTour(null)}>✕</button>
-            </div>
+        <header className="topbar no-print">
+          <div className="tb-obj">🏗 <b>{PROJECT.short}</b><span className="muted"> · г. Бишкек</span></div>
+          <div className="roles" data-tour="role-switch">
+            <span className="muted">Вы вошли как:</span>
+            {(Object.keys(ROLES) as Role[]).map((r) => (
+              <button key={r} className={role === r ? 'on' : ''} onClick={() => { setRole(r); if (r === 'tech') go('acts'); if (r === 'director') go('dashboard'); }}>{ROLES[r]}</button>
+            ))}
           </div>
-        )}
+        </header>
 
-        {page === 'intro' && <Intro startTour={() => tourGo(0)} />}
+        {page === 'intro' && <Intro startTour={startTour} />}
         {page === 'dashboard' && <Dashboard go={go} />}
         {page === 'bot' && <Bot />}
-        {page === 'journal' && <Journal />}
+        {page === 'journals' && <Journals />}
+        {page === 'requests' && <Requests />}
         {page === 'certs' && <Certs />}
         {page === 'acts' && <Acts go={go} />}
+        {page === 'registry' && <Registry />}
+        {page === 'drawings' && <Drawings />}
+        {page === 'prescriptions' && <Prescriptions />}
+        {page === 'smeta' && <Smeta />}
         {page === 'ks' && <KS />}
       </main>
 
+      {tour !== null && <Tour index={tour} setIndex={setTour} go={go} />}
       {toast && <div className="toast no-print">{toast}</div>}
     </div>
   );
