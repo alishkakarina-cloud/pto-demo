@@ -375,3 +375,8 @@ select { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
 .sv-rev i { color: var(--muted); font-style: normal; }
 .sv-sending { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; font-weight: 600; }
 @media (max-width: 600px) { .sv-card { padding: 20px 16px; } .sv-card h1 { font-size: 22px; } .sv-nav .btn { flex: 1; } }
+
+.sv-preview { background: #fef3c7; color: #92400e; text-align: center; padding: 8px 12px; font-size: 14px; font-weight: 600; }
+.sv-jump { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+.sv-jump button { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-weight: 600; }
+.sv-jump button.on { background: var(--navy); color: #fff; border-color: var(--navy); }

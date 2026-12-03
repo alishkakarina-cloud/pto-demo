@@ -35,6 +35,7 @@ const SECTIONS: Section[] = [
     { id: 'people', type: 'textarea', label: 'Список сотрудников', hint: 'ФИО, должность, телефон — каждый с новой строки. Можно позже.', ph: 'Сыдыков Айбек — прораб — +996 …\nКасымова Нурия — инженер ПТО — +996 …' },
     { id: 'tech_supervisor', type: 'textarea', label: 'Технадзор заказчика', hint: 'ФИО, организация, номер и дата приказа о назначении' },
     { id: 'author_supervision', type: 'textarea', label: 'Авторский надзор', hint: 'ФИО, организация, номер и дата приказа' },
+    { id: 'office_emails', type: 'textarea', label: 'Email для входа в систему', hint: 'ПТО, технадзор, директор — ФИО и email каждого, с новой строки. Прорабам email не нужен — они работают через Telegram', ph: 'Касымова Нурия — ПТО — nuria@mail.kg' },
     { id: 'messenger', type: 'choice', label: 'Чем пользуются прорабы?', req: true, options: ['Telegram', 'WhatsApp', 'И тем и другим'] },
   ] },
   { title: 'Документы', icon: '📄', intro: 'Самое важное: по вашим бланкам мы настроим документы точь-в-точь.', fields: [
@@ -45,6 +46,7 @@ const SECTIONS: Section[] = [
   ] },
   { title: 'Смета и деньги', icon: '💰', intro: 'Чтобы КС-2 и КС-3 считались автоматически.', fields: [
     { id: 'f_smeta', type: 'files', label: 'Смета по объекту', hint: 'Excel или выгрузка из сметной программы' },
+    { id: 'f_done', type: 'files', label: 'Что уже выполнено и закрыто', hint: 'Последние подписанные КС-2 / КС-3 или ведомость объёмов — чтобы система считала «с начала работ» правильно' },
     { id: 'smeta_program', type: 'choice', label: 'В какой программе делаете сметы?', options: ['Excel', 'АВС', 'Гранд-Смета', 'Smeta.ru'], other: true },
     { id: 'has_1c', type: 'choice', label: 'Есть ли у вас 1С?', options: ['Да', 'Нет', 'Не знаю'] },
     { id: 'nsp', type: 'choice', label: 'Какую ставку налога с продаж ставите в КС-2?', hint: 'Можно уточнить у бухгалтера', options: ['0%', '1%', '2%', '3%', 'Не знаю'] },
@@ -66,6 +68,7 @@ const SECTIONS: Section[] = [
 type Answers = Record<string, string | string[]>;
 type FileItem = { file: File; field: string; label: string };
 const KEY = 'pto-anketa-v1';
+const PREVIEW = new URLSearchParams(window.location.search).has('preview');
 const mb = (n: number) => (n / 1024 / 1024).toFixed(1).replace('.', ',') + ' МБ';
 
 export default function Survey() {
@@ -88,7 +91,7 @@ export default function Survey() {
   const missing = (s: Section) => s.fields.filter((f) => 'req' in f && f.req && !(Array.isArray(ans[f.id]) ? (ans[f.id] as string[]).length : String(ans[f.id] || '').trim()));
 
   const next = () => {
-    if (step >= 0 && step < SECTIONS.length) {
+    if (!PREVIEW && step >= 0 && step < SECTIONS.length) {
       const m = missing(SECTIONS[step]);
       if (m.length) { setErr('Заполните: ' + m.map((f) => f.label).join(', ')); return; }
     }
@@ -104,6 +107,7 @@ export default function Survey() {
 
   const submit = async () => {
     setErr('');
+    if (PREVIEW) { setSent(true); return; }
     const tooBig = files.find((f) => f.file.size > 50 * 1024 * 1024);
     if (tooBig) { setErr(`Файл «${tooBig.file.name}» больше 50 МБ — уменьшите или пришлите отдельно.`); return; }
     setSending({ done: 0, total: files.length, stage: 'Отправляем ответы…' });
@@ -143,13 +147,14 @@ export default function Survey() {
         <div className="logo-mark">ПТО</div>
         <div><b>Цифровой ПТО</b><small>Анкета для внедрения</small></div>
       </header>
+      {PREVIEW && <div className="sv-preview">👀 Режим просмотра: поля можно не заполнять, анкета никуда не отправится</div>}
       {step >= 0 && !sent && <div className="sv-prog"><i style={{ width: pct + '%' }} /></div>}
 
       <main className="sv-main">
         {sent ? (
           <div className="sv-card sv-center">
             <div className="sv-big">✅</div>
-            <h1>Спасибо! Анкета отправлена</h1>
+            <h1>{PREVIEW ? 'Конец анкеты (просмотр)' : 'Спасибо! Анкета отправлена'}</h1>
             <p>Мы изучим ваши документы и свяжемся с вами в течение одного рабочего дня, чтобы согласовать план внедрения.</p>
             <p className="muted">Если что-то забыли — просто пришлите нам в WhatsApp или Telegram.</p>
           </div>
@@ -170,6 +175,7 @@ export default function Survey() {
         ) : step < total ? (
           <div className="sv-card">
             <div className="sv-count">Шаг {step + 1} из {total}</div>
+            {PREVIEW && <div className="sv-jump">{SECTIONS.map((x, i) => <button key={x.title} className={i === step ? 'on' : ''} onClick={() => setStep(i)}>{i + 1}</button>)}<button onClick={() => setStep(total)}>✓</button></div>}
             <h1>{SECTIONS[step].icon} {SECTIONS[step].title}</h1>
             <p className="muted">{SECTIONS[step].intro}</p>
             {SECTIONS[step].fields.map((f) => (
