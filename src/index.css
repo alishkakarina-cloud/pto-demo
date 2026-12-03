@@ -380,3 +380,104 @@ select { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
 .sv-jump { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
 .sv-jump button { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-weight: 600; }
 .sv-jump button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+/* ═══════ Светлый минимализм (как у Apple) — переопределения ═══════ */
+:root {
+  --navy: #1d1d1f; --navy2: #2c2c2e; --amber: #1d1d1f; --amber-d: #b25e09;
+  --bg: #f5f5f7; --line: #e5e5ea; --text: #1d1d1f; --muted: #6e6e73; --yel-bg: #fff4e5;
+  --ease: cubic-bezier(.22,.61,.36,1);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, .title { font-weight: 600; letter-spacing: -0.03em; }
+.title { font-size: 34px; }
+/* Меню */
+.side { background: #fbfbfd; color: var(--text); border-right: 1px solid var(--line); }
+.logo-mark { background: var(--text); color: #fff; border-radius: 12px; }
+.logo-title { color: var(--text); }
+.logo-sub, .nav-gt, .obj { color: #8e8e93; }
+.nav { color: #3a3a3c; border-radius: 12px; transition: background .25s var(--ease); }
+.nav:hover { background: #ececf0; color: var(--text); }
+.nav.active { background: var(--text); color: #fff; font-weight: 500; }
+.nav-count { background: #ff3b30; }
+.tour-btn { background: #fff; color: var(--text); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.tour-btn:hover { background: #f2f2f5; }
+.link { color: var(--muted); }
+/* Верхняя панель */
+.topbar { background: rgba(251,251,253,.8); backdrop-filter: saturate(180%) blur(20px); }
+.roles { background: #ececf0; border-radius: 999px; }
+.roles button { border-radius: 999px; transition: all .3s var(--ease); }
+.roles button.on { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+/* Кнопки-таблетки */
+.btn { border-radius: 999px; background: var(--text); color: #fff; font-weight: 500; padding: 10px 22px; box-shadow: 0 1px 2px rgba(0,0,0,.08); transition: transform .3s var(--ease), box-shadow .3s var(--ease), background .2s; }
+.btn:hover { background: #000; transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgba(0,0,0,.35); }
+.btn.ghost { background: #fff; color: var(--text); border: 0; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 18px -8px rgba(0,0,0,.15); }
+.btn.ghost:hover { background: #fff; }
+.btn:disabled { background: #e5e5ea; color: #a1a1a6; box-shadow: none; transform: none; }
+.chip { border-radius: 999px; border: 0; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.chip.on { background: var(--text); color: #fff; }
+.tabs { background: #ececf0; border-radius: 999px; }
+.tabs button { border-radius: 999px; }
+select { border-radius: 999px; padding: 10px 16px; }
+/* Карточки */
+.card, .check, .kpi, .feat, .flow-item, .work-btn, .kcard, .box { border: 0; border-radius: 20px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.card, .check { padding: 24px; }
+.kpi b { font-weight: 600; }
+.kpi.accent { background: var(--text); }
+.kpi.accent b { color: #fff; }
+.work-btn { transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
+.work-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -14px rgba(0,0,0,.25); }
+.work-btn.on { box-shadow: 0 0 0 2px var(--text); }
+.kcol { background: #ececf0; border-radius: 22px; }
+.bar i { background: var(--text); }
+.bar i.full { background: #34c759; }
+.badge.new { background: var(--text); color: #fff; }
+.tbl tr.fresh td { background: #f2f7ff; }
+@keyframes flash { from { background: #dbeafe; } }
+.note { background: #fff; border-left: 0; border-radius: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+/* Главная */
+.hero { background: linear-gradient(180deg, #fff, #f5f5f7); color: var(--text); border-radius: 28px; padding: 64px 56px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.hero h1 { font-size: 52px; font-weight: 600; line-height: 1.05; }
+.hero-tag { color: var(--muted); font-weight: 500; }
+.lead { color: var(--muted); }
+.lead b { color: var(--text); }
+.hero-hint { color: #8e8e93; }
+.flow-item:not(:last-child)::after { color: #c7c7cc; }
+.compare td.bad { color: #8e8e93; }
+.compare td.good { color: var(--text); font-weight: 600; }
+/* Бот */
+.phone { border: 10px solid #f0f0f2; border-radius: 40px; box-shadow: 0 40px 80px -40px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.05); }
+/* Документ */
+.doc { border: 0; border-radius: 6px; box-shadow: 0 20px 50px -24px rgba(0,0,0,.25); }
+.watermark { color: rgba(0,0,0,.05); }
+.doc-tbl tr.big td { background: #f2f2f5; }
+/* Обучение */
+.tour-hole { border-color: #0071e3; border-radius: 16px; }
+@keyframes ring { 0%, 100% { outline: 0 solid rgba(0,113,227,.5); } 50% { outline: 8px solid rgba(0,113,227,.18); } }
+.tour-card { border-radius: 22px; }
+.tc-chapter { background: #f2f2f5; color: var(--text); }
+.tc-progress i { background: #0071e3; }
+.tc-todo { background: #eef5ff; color: #0058b0; }
+/* Анкета */
+.sv-head { background: rgba(251,251,253,.85); color: var(--text); border-bottom: 1px solid var(--line); backdrop-filter: blur(20px); }
+.sv-head small { color: #8e8e93; }
+.sv-prog i { background: var(--text); }
+.sv-card { border: 0; border-radius: 26px; box-shadow: 0 1px 2px rgba(0,0,0,.04); padding: 36px; }
+.sv-card h1 { font-weight: 600; }
+.sv-count { color: var(--muted); }
+.sv-opt { border-radius: 999px; border: 0; background: #f2f2f5; transition: all .25s var(--ease); }
+.sv-opt.on { background: var(--text); color: #fff; }
+.sv-field input, .sv-field textarea { border: 0; background: #f2f2f5; border-radius: 14px; }
+.sv-field input:focus, .sv-field textarea:focus { outline: 2px solid #0071e3; background: #fff; }
+.sv-drop { border-radius: 999px; border: 0; background: #f2f2f5; }
+.sv-drop:hover { background: #e8e8ed; }
+.sv-steps span { background: #f2f2f5; }
+.sv-rev { border: 0; background: #f7f7f9; border-radius: 16px; }
+.sv-preview { background: #eef5ff; color: #0058b0; }
+.sv-jump button { border-radius: 999px; border: 0; background: #f2f2f5; }
+.sv-jump button.on { background: var(--text); }
+@media (max-width: 900px) {
+  .side { border-right: 0; border-bottom: 1px solid var(--line); }
+  .hero { padding: 32px 24px; }
+  .hero h1 { font-size: 32px; }
+}
