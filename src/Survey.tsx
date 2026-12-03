@@ -90,13 +90,7 @@ export default function Survey() {
 
   const missing = (s: Section) => s.fields.filter((f) => 'req' in f && f.req && !(Array.isArray(ans[f.id]) ? (ans[f.id] as string[]).length : String(ans[f.id] || '').trim()));
 
-  const next = () => {
-    if (!PREVIEW && step >= 0 && step < SECTIONS.length) {
-      const m = missing(SECTIONS[step]);
-      if (m.length) { setErr('Заполните: ' + m.map((f) => f.label).join(', ')); return; }
-    }
-    setStep(step + 1);
-  };
+  const next = () => setStep(step + 1);
 
   const valueText = (f: Field): string => {
     if (f.type === 'files') return files.filter((x) => x.field === f.id).map((x) => x.file.name).join(', ');
@@ -108,6 +102,8 @@ export default function Survey() {
   const submit = async () => {
     setErr('');
     if (PREVIEW) { setSent(true); return; }
+    const miss = SECTIONS.flatMap((sec, i) => missing(sec).map((f) => ({ i, label: f.label })));
+    if (miss.length) { setErr('Перед отправкой заполните: ' + miss.map((m) => `${m.label} (шаг ${m.i + 1})`).join(', ')); return; }
     const tooBig = files.find((f) => f.file.size > 50 * 1024 * 1024);
     if (tooBig) { setErr(`Файл «${tooBig.file.name}» больше 50 МБ — уменьшите или пришлите отдельно.`); return; }
     setSending({ done: 0, total: files.length, stage: 'Отправляем ответы…' });
