@@ -481,3 +481,7 @@ select { border-radius: 999px; padding: 10px 16px; }
   .hero { padding: 32px 24px; }
   .hero h1 { font-size: 32px; }
 }
+
+.sv-field.bad > label { color: #d70015; }
+.sv-field.bad input, .sv-field.bad textarea { outline: 2px solid #ff3b30; background: #fff5f5; }
+.sv-field.bad .sv-opts { outline: 2px solid #ff3b30; outline-offset: 4px; border-radius: 14px; }

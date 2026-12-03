@@ -90,7 +90,15 @@ export default function Survey() {
 
   const missing = (s: Section) => s.fields.filter((f) => 'req' in f && f.req && !(Array.isArray(ans[f.id]) ? (ans[f.id] as string[]).length : String(ans[f.id] || '').trim()));
 
-  const next = () => setStep(step + 1);
+  const [showMiss, setShowMiss] = useState(false);
+  const next = () => {
+    if (!PREVIEW && step >= 0 && step < SECTIONS.length) {
+      const m = missing(SECTIONS[step]);
+      if (m.length) { setShowMiss(true); setErr('Заполните обязательные поля: ' + m.map((f) => f.label).join(', ')); return; }
+    }
+    setShowMiss(false);
+    setStep(step + 1);
+  };
 
   const valueText = (f: Field): string => {
     if (f.type === 'files') return files.filter((x) => x.field === f.id).map((x) => x.file.name).join(', ');
@@ -161,7 +169,7 @@ export default function Survey() {
             <ul className="sv-list">
               <li>⏱ Займёт <b>10–15 минут</b></li>
               <li>💾 Ответы сохраняются сами — можно закрыть страницу и вернуться (файлы прикрепите перед отправкой)</li>
-              <li>⏭ Обязательных полей мало, остальное можно пропустить и прислать позже</li>
+              <li>⏭ Поля со звёздочкой * обязательны, остальное можно прислать позже</li>
               <li>📎 Файлы — до 50 МБ каждый: Word, Excel, PDF, фото</li>
               <li>🔒 Документы видим только мы и используем только для настройки системы</li>
             </ul>
@@ -175,7 +183,7 @@ export default function Survey() {
             <h1>{SECTIONS[step].icon} {SECTIONS[step].title}</h1>
             <p className="muted">{SECTIONS[step].intro}</p>
             {SECTIONS[step].fields.map((f) => (
-              <div className="sv-field" key={f.id}>
+              <div className={'sv-field' + (showMiss && 'req' in f && f.req && missing(SECTIONS[step]).includes(f) ? ' bad' : '')} key={f.id}>
                 <label>{f.label}{'req' in f && f.req && <span className="req"> *</span>}</label>
                 {f.hint && <div className="sv-hint">{f.hint}</div>}
                 {(f.type === 'text' || f.type === 'tel') && <input type={f.type} value={str(f.id)} placeholder={f.ph} onChange={(e) => set(f.id, e.target.value)} />}
